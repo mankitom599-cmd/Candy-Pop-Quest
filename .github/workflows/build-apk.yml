@@ -1,0 +1,37 @@
+name: Build Candy Pop Quest APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract Android project
+        run: |
+          unzip Candy_Pop_Quest_Android_Project.zip -d project
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+
+      - name: Build APK
+        run: |
+          cd project
+          gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Candy-Pop-Quest-APK
+          path: project/app/build/outputs/apk/debug/app-debug.apk
